@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeachHub | منصة تعليمية متكاملة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Cairo',sans-serif;background:#fffbf0;color:#1e2a3e;direction:rtl;padding:20px;}
+  .app-container{max-width:1280px;margin:0 auto;}
+  .main-header{background:linear-gradient(135deg,#ff9a8b 0%,#ff6a88 100%);border-radius:28px;padding:20px;display:flex;justify-content:space-between;align-items:center;color:white;flex-wrap:wrap;box-shadow:0 10px 20px rgba(0,0,0,0.15);}
+  .header-brand h1{font-size:1.8rem;font-weight:800;display:flex;align-items:center;gap:10px;}
+  .header-brand h1 i{font-size:2rem;color:#fff700;}
+  .role-switch{display:flex;gap:12px;background:#fff;padding:5px;border-radius:60px;}
+  .role-btn{border:none;background:transparent;padding:10px 24px;font-weight:700;font-size:1rem;border-radius:40px;cursor:pointer;transition:all 0.2s ease;color:#2c3e66;}
+  .role-btn.active{background:#ff6a88;color:white;box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+  .dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;margin-top:20px;}
+  .card{background:white;border-radius:28px;box-shadow:0 10px 20px rgba(0,0,0,0.03);overflow:hidden;border:1px solid #f1f2f6;transition:all 0.2s;}
+  .card-header{padding:18px;font-weight:700;font-size:1.2rem;color:#1f3b62;display:flex;align-items:center;gap:12px;background:#fff1f3;border-bottom:2px solid #ffe3e7;}
+  .card-body{padding:18px;}
+  .student-table, .attendance-table, .grades-table{width:100%;border-collapse:collapse;font-size:0.85rem;}
+  .student-table th,.attendance-table th,.grades-table th{text-align:right;padding:10px 5px;color:#4a627a;font-weight:600;border-bottom:1px solid #e2e8f0;}
+  .student-table td,.attendance-table td,.grades-table td{padding:10px 5px;border-bottom:1px solid #f0f2f5;vertical-align:middle;}
+  .badge{padding:4px 12px;border-radius:30px;font-size:0.7rem;font-weight:700;display:inline-block;}
+  .badge.present{background:#dff9e6;color:#1e7b48;}
+  .badge.absent{background:#ffe6e5;color:#c23d2e;}
+  .rating-badge{font-size:0.75rem;padding:4px 10px;border-radius:20px;}
+  .committed{background:#e0f2fe;color:#0369a1;}
+  .average{background:#fff3e3;color:#b45309;}
+  .weak{background:#ffe4e2;color:#b91c1c;}
+  .btn-sm{background:#ffe3e7;border:none;padding:6px 12px;border-radius:30px;font-size:0.7rem;font-weight:600;cursor:pointer;transition:0.1s;}
+  .btn-primary-sm{background:#ff6a88;color:white;}
+  footer{text-align:center;margin-top:35px;font-size:0.75rem;color:#6c7a8e;}
+  .flex-between{display:flex;justify-content:space-between;align-items:center;}
+  .notification-chip{background:#fff7e6;border-radius:30px;padding:12px 16px;margin-top:12px;font-size:0.8rem;border-right:4px solid #ffc107;}
+  .subscription-status.paid{color:#2b8c4a;}
+  .subscription-status.unpaid{color:#c23d2e;}
+  .month-select, .semester-select{padding:6px;border-radius:20px;border:1px solid #ccc;margin-bottom:10px;}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="main-header">
+    <div class="header-brand">
+      <h1><i class="fas fa-chalkboard-user"></i> TeachHub</h1>
+      <div style="font-size:0.9rem;margin-top:6px;">منصة تعليمية متكاملة</div>
+    </div>
+    <div class="role-switch">
+      <button id="teacherViewBtn" class="role-btn active"><i class="fas fa-chalkboard"></i> المعلم</button>
+      <button id="parentViewBtn" class="role-btn"><i class="fas fa-user-graduate"></i> ولي الأمر</button>
+    </div>
+  </div>
+
+  <!-- Login / Signup Modal -->
+  <div id="authPanel" style="margin-top:20px;padding:20px;background:#fff3f5;border-radius:20px;max-width:400px;">
+    <h3>تسجيل الدخول أو إنشاء حساب</h3>
+    <div style="margin-bottom:10px;">
+      <label>البريد الإلكتروني:</label><br>
+      <input type="email" id="authEmail" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ccc;">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>كلمة المرور:</label><br>
+      <input type="password" id="authPassword" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ccc;">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>الدور:</label><br>
+      <select id="authRole" class="month-select">
+        <option value="teacher">مدرس</option>
+        <option value="parent">ولي أمر</option>
+      </select>
+    </div>
+    <button id="loginBtn" class="btn-sm btn-primary-sm">تسجيل الدخول / إنشاء حساب</button>
+    <p id="authMsg" style="color:red;margin-top:10px;"></p>
+  </div>
+
+  <!-- Teacher Panel -->
+  <div id="teacherPanel" style="display:none;">
+    <div style="margin-bottom:20px;">
+      <div class="badge" style="background:#ffdde1;color:#ff2a63;"><i class="fas fa-chalkboard-user"></i> المعلم: محمد يسري</div>
+    </div>
+    <div>
+      <label>اختر الفصل الدراسي:</label><br>
+      <select id="semesterSelect" class="semester-select">
+        <option value="first">الفصل الدراسي الأول (أغسطس - يناير)</option>
+        <option value="second">الفصل الدراسي الثاني (فبراير - يونيو)</option>
+      </select>
+      <label>اختر الشهر:</label><br>
+      <select id="monthSelect" class="month-select"></select>
+    </div>
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-header"><i class="fas fa-users"></i> إدارة الطلاب</div>
+        <div class="card-body">
+          <div class="flex-between" style="margin-bottom:16px;">
+            <span><strong>قائمة الطلاب</strong></span>
+            <button id="addStudentBtn" class="btn-sm btn-primary-sm"><i class="fas fa-plus"></i> إضافة طالب</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="student-table" id="studentsTable">
+              <thead><tr><th>الاسم</th><th>رقم ولي الأمر</th><th>الصف</th><th>الاشتراك</th><th></th></tr></thead>
+              <tbody id="studentsListBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><i class="fas fa-check-circle"></i> الحضور والغياب</div>
+        <div class="card-body">
+          <div id="attendanceListContainer"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><i class="fas fa-star-of-life"></i> الدرجات والتقييم</div>
+        <div class="card-body" id="gradesAndRatingContainer"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><i class="fas fa-chart-line"></i> تقارير ذكية & الاشتراكات</div>
+        <div class="card-body">
+          <div id="subscriptionSummary"></div>
+          <div id="smartReportText" style="font-size:0.8rem;margin-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Panel -->
+  <div id="parentPanel" style="display:none;">
+    <div class="card" style="margin-bottom:24px;">
+      <div class="card-header"><i class="fas fa-child"></i> متابعة الطالب</div>
+      <div class="card-body" id="parentViewContent"></div>
+    </div>
+  </div>
+
+  <footer>TeachHub © 2026 | منصة تعليمية ذكية</footer>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+  // ---------- إعداد Firebase ----------
+  const firebaseConfig = {
+    apiKey:  "AIzaSyAgGU0nMN08wzN1vfqvzfR_BFz5-o-Ds44",               // استبدل بالقيم الحقيقية من Firebase
+    authDomain: "teachhub-849a0.firebaseapp.com",
+    projectId: "teachhub-849a0",
+    storageBucket: "teachhub-849a0.firebasestorage.app",
+    messagingSenderId: "668914959437",
+    appId: "1:668914959437:web:e98204853002964db4c804"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  // ---------- عناصر DOM ----------
+  const authPanel = document.getElementById('authPanel');
+  const teacherPanel = document.getElementById('teacherPanel');
+  const parentPanel = document.getElementById('parentPanel');
+  const loginBtn = document.getElementById('loginBtn');
+  const authEmail = document.getElementById('authEmail');
+  const authPassword = document.getElementById('authPassword');
+  const authRole = document.getElementById('authRole');
+  const authMsg = document.getElementById('authMsg');
+  const semesterSelect = document.getElementById('semesterSelect');
+  const monthSelect = document.getElementById('monthSelect');
+
+  // ---------- إنشاء حساب أو تسجيل دخول ----------
+  loginBtn.addEventListener('click',()=>{
+    const email = authEmail.value;
+    const password = authPassword.value;
+    const role = authRole.value;
+    if(!email || !password){ authMsg.innerText="ادخل البريد وكلمة المرور"; return;}
+    auth.signInWithEmailAndPassword(email,password)
+      .then(user=>{ showPanel(role); })
+      .catch(err=>{
+        if(err.code==='auth/user-not-found'){
+          auth.createUserWithEmailAndPassword(email,password)
+            .then(user=>{ 
+              db.collection('users').doc(user.user.uid).set({role:role});
+              showPanel(role);
+            })
+            .catch(e=>{ authMsg.innerText=e.message; });
+        }else{ authMsg.innerText=err.message; }
+      });
+  });
+
+  function showPanel(role){
+    authPanel.style.display='none';
+    if(role==='teacher'){ teacherPanel.style.display='block'; parentPanel.style.display='none'; initTeacherUI(); }
+    else{ parentPanel.style.display='block'; teacherPanel.style.display='none'; initParentUI(); }
+  }
+
+  // ---------- تهيئة واجهة المعلم ----------
+  function initTeacherUI(){
+    updateMonths();
+    semesterSelect.addEventListener('change',updateMonths);
+  }
+
+  function updateMonths(){
+    const sem = semesterSelect.value;
+    monthSelect.innerHTML='';
+    let months=[];
+    if(sem==='first') months=['أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر','يناير'];
+    else months=['فبراير','مارس','أبريل','مايو','يونيو'];
+    months.forEach(m=>{ const opt=document.createElement('option'); opt.value=m; opt.innerText=m; monthSelect.appendChild(opt); });
+  }
+
+  // ---------- واجهة ولي الأمر ----------
+  function initParentUI(){ document.getElementById('parentViewContent').innerText="واجهة الطالب ستعرض هنا بعد تطوير البيانات الحقيقية من Firestore"; }
+
+</script>
+</body>
+</html>
